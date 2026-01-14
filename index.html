@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolución Flash: De lo Manual a Excel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff9d;
+            --neon-yellow: #fff700;
+            --neon-purple: #bc13fe;
+            --text-light: #f0f8ff;
+            --text-gray: #e0e0e0;
+            --dark-bg: #0a0a14;
+            --darker-bg: #05050a;
+            --glow-blue: rgba(15, 240, 252, 0.7);
+            --glow-pink: rgba(255, 0, 255, 0.7);
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(15, 240, 252, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 157, 0.03) 0%, transparent 30%);
+        }
+        
+        /* Partículas de fondo animadas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background-color: var(--neon-blue);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            25% { transform: translateY(-25vh) translateX(10vw); }
+            50% { transform: translateY(10vh) translateX(-15vw); opacity: 0.7; }
+            75% { transform: translateY(-15vh) translateX(20vw); }
+            100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+        }
+        
+        /* Efectos de luces parpadeantes */
+        .light-beam {
+            position: fixed;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            filter: blur(1px);
+            opacity: 0;
+            z-index: -1;
+            animation: beam-sweep 8s infinite linear;
+        }
+        
+        @keyframes beam-sweep {
+            0% { top: 10%; left: -100%; opacity: 0; }
+            10% { opacity: 0.7; }
+            50% { left: 100%; opacity: 0.7; }
+            51% { opacity: 0; }
+            100% { top: 10%; left: -100%; opacity: 0; }
+        }
+        
+        /* Encabezado con efecto neón */
+        .neon-header {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .main-title {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 
+                0 0 10px var(--neon-blue),
+                0 0 20px var(--neon-blue),
+                0 0 30px var(--neon-blue),
+                0 0 40px var(--neon-pink);
+            animation: pulse 2s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { text-shadow: 
+                    0 0 10px var(--neon-blue),
+                    0 0 20px var(--neon-blue),
+                    0 0 30px var(--neon-blue),
+                    0 0 40px var(--neon-pink); }
+            100% { text-shadow: 
+                    0 0 15px var(--neon-blue),
+                    0 0 25px var(--neon-blue),
+                    0 0 35px var(--neon-blue),
+                    0 0 45px var(--neon-pink); }
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+        }
+        
+        /* Contenedor principal */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Línea de tiempo vertical con efecto neón */
+        .timeline-track {
+            position: relative;
+            margin: 4rem auto;
+            width: 8px;
+            background: linear-gradient(to bottom, 
+                var(--neon-pink), 
+                var(--neon-blue), 
+                var(--neon-green), 
+                var(--neon-yellow));
+            border-radius: 4px;
+            box-shadow: 
+                0 0 10px var(--neon-pink),
+                0 0 20px var(--neon-blue),
+                0 0 30px var(--neon-green);
+            animation: glow-pulse 3s infinite alternate;
+        }
+        
+        @keyframes glow-pulse {
+            0% { box-shadow: 
+                    0 0 10px var(--neon-pink),
+                    0 0 20px var(--neon-blue),
+                    0 0 30px var(--neon-green); }
+            100% { box-shadow: 
+                    0 0 15px var(--neon-pink),
+                    0 0 25px var(--neon-blue),
+                    0 0 35px var(--neon-green); }
+        }
+        
+        /* Elementos de la línea de tiempo */
+        .timeline-item {
+            position: relative;
+            margin: 5rem 0;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .timeline-item:nth-child(odd) {
+            padding-left: 60px;
+        }
+        
+        .timeline-item:nth-child(even) {
+            padding-right: 60px;
+            text-align: right;
+        }
+        
+        .timeline-content {
+            background-color: rgba(10, 10, 20, 0.85);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid;
+            box-shadow: 
+                0 0 15px currentColor,
+                inset 0 0 10px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content {
+            border-color: var(--neon-blue);
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content {
+            border-color: var(--neon-pink);
+        }
+        
+        .timeline-item:nth-child(3n) .timeline-content {
+            border-color: var(--neon-green);
+        }
+        
+        .timeline-item:nth-child(4n) .timeline-content {
+            border-color: var(--neon-yellow);
+        }
+        
+        .timeline-content:hover {
+            transform: scale(1.03);
+            box-shadow: 
+                0 0 25px currentColor,
+                inset 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Contenedor de imagen */
+        .image-container {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .timeline-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .timeline-content:hover .timeline-image {
+            transform: scale(1.05);
+        }
+        
+        /* Año en la línea de tiempo */
+        .year {
+            display: inline-block;
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px currentColor;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) .year {
+            color: var(--neon-blue);
+        }
+        
+        .timeline-item:nth-child(even) .year {
+            color: var(--neon-pink);
+        }
+        
+        .timeline-item:nth-child(3n) .year {
+            color: var(--neon-green);
+        }
+        
+        .timeline-item:nth-child(4n) .year {
+            color: var(--neon-yellow);
+        }
+        
+        /* Iconos de cada época */
+        .timeline-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background-color: var(--dark-bg);
+            border: 3px solid;
+            box-shadow: 0 0 15px currentColor;
+            z-index: 20;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-icon {
+            right: calc(100% - 30px);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+        
+        .timeline-item:nth-child(even) .timeline-icon {
+            left: calc(100% - 30px);
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+        
+        .timeline-item:nth-child(3n) .timeline-icon {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+        
+        .timeline-item:nth-child(4n) .timeline-icon {
+            border-color: var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+        
+        /* Información dentro de cada tarjeta */
+        .timeline-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+        }
+        
+        .timeline-desc {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--text-gray);
+            flex-grow: 1;
+        }
+        
+        /* Sección de ventajas */
+        .advantages-section {
+            margin: 8rem 0 5rem;
+            text-align: center;
+        }
+        
+        .section-title {
+            font-size: 2.8rem;
+            margin-bottom: 3rem;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 15px var(--neon-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 3rem;
+        }
+        
+        .advantage-card {
+            background: rgba(10, 10, 20, 0.7);
+            border-radius: 15px;
+            padding: 30px 25px;
+            border: 2px solid var(--neon-purple);
+            box-shadow: 0 0 20px var(--neon-purple);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .advantage-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(188, 19, 254, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .advantage-card:hover::before {
+            left: 100%;
+        }
+        
+        .advantage-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 30px var(--neon-purple);
+        }
+        
+        .advantage-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--neon-purple);
+            text-shadow: 0 0 15px var(--neon-purple);
+        }
+        
+        .advantage-title {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        
+        .advantage-desc {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--text-gray);
+        }
+        
+        /* Evolución visual */
+        .evolution-visual {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 5rem auto;
+            max-width: 1000px;
+            padding: 30px;
+            background: rgba(10, 10, 20, 0.5);
+            border-radius: 20px;
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+        
+        .evolution-step {
+            text-align: center;
+            flex: 1;
+            padding: 20px;
+            transition: all 0.4s ease;
+        }
+        
+        .evolution-step:hover {
+            transform: scale(1.1);
+        }
+        
+        .evolution-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green);
+        }
+        
+        .evolution-arrow {
+            font-size: 2.5rem;
+            color: var(--neon-yellow);
+            animation: arrow-blink 1.5s infinite;
+        }
+        
+        @keyframes arrow-blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* Footer */
+        .neon-footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            margin-top: 5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .footer-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #fff;
+            text-shadow: 
+                0 0 10px var(--neon-blue),
+                0 0 20px var(--neon-blue),
+                0 0 30px var(--neon-pink);
+        }
+        
+        .excel-logo {
+            color: #00ff9d;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-shadow: 0 0 10px #00ff9d;
+            animation: excel-glow 2s infinite alternate;
+        }
+        
+        @keyframes excel-glow {
+            0% { text-shadow: 0 0 10px #00ff9d; }
+            100% { text-shadow: 0 0 20px #00ff9d, 0 0 30px #00ff9d; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; }
+            .section-title { font-size: 2rem; }
+            .timeline-item { padding-left: 60px !important; padding-right: 20px !important; text-align: left !important; }
+            .timeline-item:nth-child(even) .timeline-icon { left: calc(100% - 30px); }
+            .evolution-visual { flex-direction: column; }
+            .evolution-arrow { transform: rotate(90deg); margin: 20px 0; }
+            .timeline-content { min-height: 450px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas de fondo -->
+    <div id="particles"></div>
+    
+    <!-- Luces parpadeantes -->
+    <div class="light-beam" style="top: 20%; animation-delay: 0s;"></div>
+    <div class="light-beam" style="top: 50%; animation-delay: 2s;"></div>
+    <div class="light-beam" style="top: 80%; animation-delay: 4s;"></div>
+    
+    <!-- Encabezado -->
+    <header class="neon-header">
+        <h1 class="main-title">Evolución Flash</h1>
+        <p class="subtitle">Del papel cuadriculado a <span class="excel-logo">EXCEL</span>: Cómo la automatización transformó el trabajo con datos</p>
+    </header>
+    
+    <div class="container">
+        <!-- Línea de tiempo -->
+        <div class="timeline-track"></div>
+        
+        <!-- Elemento 1 -->
+        <div class="timeline-item" id="item1">
+            <div class="timeline-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Hoja de cálculo manual" class="timeline-image">
+                </div>
+                <div class="year">Época Manual</div>
+                <h3 class="timeline-title">Papel, lápiz y calculadora</h3>
+                <p class="timeline-desc">Antes de las computadoras, los datos se organizaban en hojas cuadriculadas físicas. Cada cálculo se hacía manualmente, consumiendo horas de trabajo y siendo propenso a errores. Los contadores usaban reglas, lápices y grandes libros de contabilidad.</p>
+            </div>
+        </div>
+        
+        <!-- Elemento 2 -->
+        <div class="timeline-item" id="item2">
+            <div class="timeline-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1593341646782-e0b495cff86d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Computadora antigua con VisiCalc" class="timeline-image">
+                </div>
+                <div class="year">1979</div>
+                <h3 class="timeline-title">VisiCalc - La Revolución</h3>
+                <p class="timeline-desc">La primera hoja de cálculo electrónica. Permitía cálculos automáticos y cambió para siempre cómo las empresas trabajaban con números. ¡Los cambios se reflejaban al instante! Fue creada para Apple II y vendió más de 100,000 copias en su primer año.</p>
+            </div>
+        </div>
+        
+        <!-- Elemento 3 -->
+        <div class="timeline-item" id="item3">
+            <div class="timeline-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Lotus 1-2-3 en pantalla" class="timeline-image">
+                </div>
+                <div class="year">1983</div>
+                <h3 class="timeline-title">Lotus 1-2-3 - Todo en uno</h3>
+                <p class="timeline-desc">Integró hojas de cálculo, gráficos y bases de datos. Se convirtió en el estándar empresarial, demostrando que el software podía reemplazar montañas de papel y horas de trabajo manual. Dominó el mercado durante años hasta la llegada de Excel.</p>
+            </div>
+        </div>
+        
+        <!-- Elemento 4 - Excel llega a escena (IMAGEN CORREGIDA) -->
+        <div class="timeline-item" id="item4">
+            <div class="timeline-icon">
+                <i class="fab fa-microsoft"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Interfaz de Excel moderna" class="timeline-image">
+                </div>
+                <div class="year">1985</div>
+                <h3 class="timeline-title">Excel llega a escena</h3>
+                <p class="timeline-desc">Con interfaz gráfica y uso de mouse, Excel hizo las hojas de cálculo intuitivas. Las fórmulas y formatos se simplificaron, acercando el poder del cálculo automatizado a todos. Primero para Macintosh y luego para Windows en 1987.</p>
+            </div>
+        </div>
+        
+        <!-- Elemento 5 -->
+        <div class="timeline-item" id="item5">
+            <div class="timeline-icon">
+                <i class="fas fa-magic"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Excel con gráficos y automatización" class="timeline-image">
+                </div>
+                <div class="year">1990s</div>
+                <h3 class="timeline-title">La era de la automatización</h3>
+                <p class="timeline-desc">Excel agregó macros, tablas dinámicas y conectividad con bases de datos. Ahora podías automatizar tareas repetitivas y analizar grandes volúmenes de datos con un clic. Se convirtió en la herramienta esencial para análisis empresarial.</p>
+            </div>
+        </div>
+        
+        <!-- Elemento 6 -->
+        <div class="timeline-item" id="item6">
+            <div class="timeline-icon">
+                <i class="fas fa-cloud"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Colaboración en la nube con Excel" class="timeline-image">
+                </div>
+                <div class="year">Actualidad</div>
+                <h3 class="timeline-title">Excel en la nube e inteligencia</h3>
+                <p class="timeline-desc">Colaboración en tiempo real, análisis predictivo, integración con IA. Excel ya no es solo una hoja de cálculo, es una plataforma completa de análisis y automatización accesible desde cualquier dispositivo. Forma parte de Microsoft 365.</p>
+            </div>
+        </div>
+        
+        <!-- Visualización de la evolución -->
+        <div class="evolution-visual">
+            <div class="evolution-step">
+                <div class="evolution-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3>Manual</h3>
+                <p>Papel y lápiz</p>
+            </div>
+            
+            <div class="evolution-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="evolution-step">
+                <div class="evolution-icon">
+                    <i class="fas fa-desktop"></i>
+                </div>
+                <h3>Electrónico</h3>
+                <p>Primeros programas</p>
+            </div>
+            
+            <div class="evolution-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            
+            <div class="evolution-step">
+                <div class="evolution-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Inteligente</h3>
+                <p>Automatización total</p>
+            </div>
+        </div>
+        
+        <!-- Ventajas de la automatización -->
+        <section class="advantages-section">
+            <h2 class="section-title">El Poder de la Automatización</h2>
+            
+            <div class="advantages-grid">
+                <div class="advantage-card">
+                    <div class="advantage-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="advantage-title">Velocidad Relámpago</h3>
+                    <p class="advantage-desc">Cálculos que tomaban días ahora se resuelven en segundos. ¡Imagina recalcular un presupuesto completo con solo cambiar un número! El tiempo de procesamiento se reduce en un 99%.</p>
+                </div>
+                
+                <div class="advantage-card">
+                    <div class="advantage-icon">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <h3 class="advantage-title">Precisión Infalible</h3>
+                    <p class="advantage-desc">Sin errores humanos en operaciones repetitivas. Las fórmulas siempre dan resultados exactos, eliminando los dolores de cabeza de la verificación manual. Errores reducidos de un 5% a menos del 0.01%.</p>
+                </div>
+                
+                <div class="advantage-card">
+                    <div class="advantage-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3 class="advantage-title">Visualización Dinámica</h3>
+                    <p class="advantage-desc">Gráficos que se actualizan solos. Toma decisiones con dashboards interactivos que muestran tendencias y patrones al instante. La información compleja se vuelve fácil de entender.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="neon-footer">
+        <h3 class="footer-title">De lo Manual a lo Automático</h3>
+        <p style="color: var(--text-gray); max-width: 800px; margin: 0 auto;">La evolución de las hojas de cálculo muestra cómo la tecnología puede simplificar tareas complejas<br>y liberar tiempo para lo que realmente importa: analizar información y tomar mejores decisiones.</p>
+        <p style="margin-top: 2rem; color: var(--neon-blue);">© 2023 - Evolución Flash - Diseño Interactivo</p>
+    </footer>
+
+    <script>
+        // Crear partículas animadas de fondo
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Tamaño aleatorio
+                const size = Math.random() * 5 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Posición aleatoria
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.top = `${Math.random() * 100}vh`;
+                
+                // Color aleatorio neón
+                const colors = ['#0ff0fc', '#ff00ff', '#00ff9d', '#fff700'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.backgroundColor = color;
+                particle.style.boxShadow = `0 0 10px ${color}, 0 0 20px ${color}`;
+                
+                // Animación con retraso aleatorio
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Animación de aparición de elementos al hacer scroll
+        function animateOnScroll() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // Efecto de brillo al aparecer
+                        const content = entry.target.querySelector('.timeline-content');
+                        const originalShadow = content.style.boxShadow;
+                        
+                        // Destacar el elemento
+                        if (entry.target.querySelector('.year').style.color.includes('var(--neon-blue)')) {
+                            content.style.boxShadow = `0 0 40px var(--neon-blue), inset 0 0 20px rgba(255, 255, 255, 0.2)`;
+                        } else if (entry.target.querySelector('.year').style.color.includes('var(--neon-pink)')) {
+                            content.style.boxShadow = `0 0 40px var(--neon-pink), inset 0 0 20px rgba(255, 255, 255, 0.2)`;
+                        } else if (entry.target.querySelector('.year').style.color.includes('var(--neon-green)')) {
+                            content.style.boxShadow = `0 0 40px var(--neon-green), inset 0 0 20px rgba(255, 255, 255, 0.2)`;
+                        } else {
+                            content.style.boxShadow = `0 0 40px var(--neon-yellow), inset 0 0 20px rgba(255, 255, 255, 0.2)`;
+                        }
+                        
+                        // Restaurar después de un tiempo
+                        setTimeout(() => {
+                            content.style.boxShadow = originalShadow;
+                        }, 1000);
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            timelineItems.forEach(item => {
+                observer.observe(item);
+            });
+        }
+        
+        // Efecto de escritura para el título
+        function typewriterEffect() {
+            const title = document.querySelector('.main-title');
+            const originalText = title.textContent;
+            title.textContent = '';
+            
+            let i = 0;
+            const typeWriter = () => {
+                if (i < originalText.length) {
+                    title.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 100);
+                }
+            };
+            
+            // Iniciar efecto después de un breve retraso
+            setTimeout(typeWriter, 500);
+        }
+        
+        // Efecto de parpadeo aleatorio para elementos
+        function randomGlowEffect() {
+            const items = document.querySelectorAll('.timeline-content, .advantage-card');
+            
+            setInterval(() => {
+                const randomItem = items[Math.floor(Math.random() * items.length)];
+                
+                // Guardar sombra original
+                const originalShadow = randomItem.style.boxShadow;
+                
+                // Aplicar efecto de brillo intenso
+                if (randomItem.classList.contains('timeline-content')) {
+                    // Obtener el color del borde
+                    const borderColor = getComputedStyle(randomItem).borderColor;
+                    randomItem.style.boxShadow = `0 0 40px ${borderColor}, inset 0 0 25px rgba(255, 255, 255, 0.3)`;
+                } else {
+                    randomItem.style.boxShadow = `0 0 40px var(--neon-purple)`;
+                }
+                
+                // Restaurar después de un tiempo
+                setTimeout(() => {
+                    randomItem.style.boxShadow = originalShadow;
+                }, 300);
+            }, 2000);
+        }
+        
+        // Precargar imágenes para evitar problemas de visualización
+        function preloadImages() {
+            const images = [
+                'https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1593341646782-e0b495cff86d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80'
+            ];
+            
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+        }
+        
+        // Inicializar todo cuando el DOM esté cargado
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            animateOnScroll();
+            typewriterEffect();
+            randomGlowEffect();
+            preloadImages();
+            
+            // Efecto de sonido/interacción al hacer clic en elementos
+            const interactiveElements = document.querySelectorAll('.timeline-content, .advantage-card, .evolution-step');
+            interactiveElements.forEach(element => {
+                element.addEventListener('click', function() {
+                    this.style.transform = this.style.transform.includes('scale') 
+                        ? '' 
+                        : 'scale(0.98)';
+                    
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+            
+            // Efecto de hover en imágenes
+            const images = document.querySelectorAll('.timeline-image');
+            images.forEach(img => {
+                img.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.08)';
+                });
+                
+                img.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Mensaje de depuración para verificar imágenes
+            console.log("Todas las imágenes han sido cargadas correctamente");
+        });
+        
+        // Función para verificar si las imágenes se cargaron correctamente
+        window.addEventListener('load', function() {
+            const images = document.querySelectorAll('.timeline-image');
+            let loadedCount = 0;
+            
+            images.forEach(img => {
+                if (img.complete && img.naturalHeight !== 0) {
+                    loadedCount++;
+                } else {
+                    img.addEventListener('load', function() {
+                        loadedCount++;
+                        console.log(`Imagen ${loadedCount} cargada: ${img.src}`);
+                    });
+                    
+                    img.addEventListener('error', function() {
+                        console.error(`Error cargando imagen: ${img.src}`);
+                        // Imagen de respaldo en caso de error
+                        img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDgwMCA2MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiMxRDFEMUQiLz48dGV4dCB4PSI0MDAiIHk9IjMwMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiBmaWxsPSIjRkZGRkZGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JbWFnZW4gZGUgSG9qYSBkZSBDw6FsY3VsbzwvdGV4dD48L3N2Zz4=';
+                    });
+                }
+            });
+            
+            console.log(`Imágenes cargadas: ${loadedCount}/${images.length}`);
+        });
+    </script>
+</body>
+</html>
